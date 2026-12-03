@@ -1,7 +1,7 @@
 /* The daily plan (agreed with Mitchell, 12 Oct 2026):
    - Weekdays only. Three study blocks a day at 1pm, 5pm and 9pm (UK time).
    - Each block has one lesson of every subject scheduled that day (Maths and English daily,
-     plus Science+Electrical Mon/Wed/Fri or Statistics+Business Tue/Thu). So 12 lessons a day.
+     plus Science+Bricklaying (Electrical until 3 Dec 2026) Mon/Wed/Fri or Statistics+Business Tue/Thu). So 12 lessons a day.
    - A block's lessons open at its start time; missed ones can be caught up later the same day.
    - He moves on to the next lesson whatever he scores. When a subject's lessons run out,
      its weakest lesson comes back as a review.
@@ -24,6 +24,8 @@ export const blockLabel = i => { const h = BLOCK_HOURS[i]; return `${h > 12 ? h 
 
 export function scheduledOn(subjects, schedule, subj, d) {
   if (isWeekend(d)) return false;
+  const s = subjects[subj], k = dayKey(d);
+  if ((s.from && k < s.from) || (s.until && k >= s.until)) return false;
   return !!subjects[subj].core || (schedule[londonWeekday(d)] ?? []).includes(subj);
 }
 

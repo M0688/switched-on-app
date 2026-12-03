@@ -82,7 +82,7 @@ export default function Today({ profile, data }) {
       {weeklyDue && (
         <a href="#/weekly" className="card" style={{ borderColor: 'var(--accent)', borderWidth: 2, textDecoration: 'none', color: 'inherit' }}>
           <span className="eyebrow">End of the week</span><b>Weekly check</b>
-          <span className="muted">{weeklySize(course.id)} questions across every subject, about 5 minutes. {course.weeklyNote ?? ''}What you miss shapes your next lessons.</span>
+          <span className="muted">{weeklySize(course.id, data.attempts)} questions across every subject, about 5 minutes. {course.weeklyNote ?? ''}What you miss shapes your next lessons.</span>
           <span className="btn" style={{ alignSelf: 'flex-start' }}>Start</span>
         </a>
       )}

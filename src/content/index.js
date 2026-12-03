@@ -9,6 +9,7 @@ import english2 from './english2.js';
 import science2 from './science2.js';
 import electrical2 from './electrical2.js';
 import electrical0 from './electrical0.js';
+import bricklaying from './bricklaying.js';
 
 const def = (id, prefix, name, sessions, extra = {}) =>
   [id, { name, ...extra, sessions: sessions.map(s => ({ ...s, key: prefix + '-' + s.id, subject: id })) }];
@@ -20,16 +21,19 @@ export const SUBJECTS = Object.fromEntries([
   def('science', 'sc', 'Science', [...science.filter(s => s.id !== 's2'), ...science2, ...science.filter(s => s.id === 's2')], { icon: '⚗', qual: 'IGCSE Double Award' }),
   def('statistics', 'st', 'Statistics', statistics, { icon: '%', qual: 'GCSE' }),
   def('business', 'b', 'Business', business, { icon: '£', qual: 'GCSE' }),
-  def('electrical', 'el', 'Electrical', [...electrical0, ...electrical, ...electrical2], { icon: '⚡', qual: 'Getting ready for college' }),
+  def('bricklaying', 'bk', 'Bricklaying', bricklaying, { icon: '▦', qual: 'Getting ready for college', from: '2026-12-04' }),
+  // Electrical was replaced by Bricklaying from Fri 4 Dec 2026. Kept (retired) so his past lessons still count.
+  def('electrical', 'el', 'Electrical', [...electrical0, ...electrical, ...electrical2], { icon: '⚡', qual: 'Getting ready for college', until: '2026-12-04', retired: true }),
 ]);
 
-/** Extra lessons by weekday (0 = Sunday). Maths and English every weekday. No lessons at weekends. */
+/** Extra lessons by weekday (0 = Sunday). Maths and English every weekday. No lessons at weekends.
+    A subject's `from` / `until` dates (London) limit when it is on the plan. */
 export const SCHEDULE = {
-  1: ['science', 'electrical'],
+  1: ['science', 'bricklaying', 'electrical'],
   2: ['statistics', 'business'],
-  3: ['science', 'electrical'],
+  3: ['science', 'bricklaying', 'electrical'],
   4: ['statistics', 'business'],
-  5: ['science', 'electrical'],
+  5: ['science', 'bricklaying', 'electrical'],
   6: [], 0: [],
   allDay: true, // all of the day's lessons open from the start of the day (no 1pm/5pm/9pm blocks)
 };

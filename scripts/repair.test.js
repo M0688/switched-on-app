@@ -146,7 +146,7 @@ const WEEKLY = BANKS.repair;
 import { isAssessment } from '../src/content/repair/assessment.js';
 
 for (const [cid, bank] of Object.entries(BANKS)) test(`weekly check (${cid}): every subject covered, no give-away answers, distinct options`, () => {
-  assert.deepEqual(Object.keys(bank).sort(), Object.keys((cid === 'gcse' ? gcse : repair).subjects).sort());
+  assert.deepEqual(Object.keys(bank).sort(), Object.entries((cid === 'gcse' ? gcse : repair).subjects).filter(([, s]) => !s.retired).map(([id]) => id).sort());
   let longest = 0, total = 0;
   for (const rows of Object.values(bank)) {
     assert.ok(rows.length >= PER_SUBJECT * 3);
@@ -189,7 +189,7 @@ test('weekly check: opens Thursday only, one per week, misses come back first', 
 
 test('weekly check (gcse): builds 3 per subject and never counts as a lesson', () => {
   const set = buildWeekly([], 'gcse');
-  assert.equal(set.length, Object.keys(gcse.subjects).length * PER_SUBJECT);
+  assert.equal(set.length, Object.values(gcse.subjects).filter(s => !s.retired).length * PER_SUBJECT);
   for (const x of set) { assert.ok(gcse.subjects[x.subject]); assert.ok(x.a >= 0 && x.a < 4); }
   assert.deepEqual(lessonAttempts([{ session_key: 'wk-2026-10-26', subject: 'weekly' }]), []);
 });

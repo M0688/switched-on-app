@@ -13,7 +13,7 @@ export default function Progress({ profile, data, self }) {
   const course = useCourse();
   const { writings } = data;
   const attempts = lessonAttempts(data.attempts);
-  const ALL = course.all, SUBJECTS = course.subjects;
+  const SUBJECTS = Object.fromEntries(Object.entries(course.subjects).filter(([, s]) => !s.retired)), ALL = Object.values(SUBJECTS).flatMap(s => s.sessions);
   const place = course.assessment ? placement(data.attempts) : {};
   const st = sessionStats(ALL, attempts, writings);
   const t = totals(attempts);

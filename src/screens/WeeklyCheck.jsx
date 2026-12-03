@@ -46,7 +46,7 @@ export default function WeeklyCheck({ data, onSaved }) {
         <div className="stack" style={{ gap: 4 }}><span className="eyebrow">Weekly check · w/c {new Date(weekStart() + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
           <h1>{result.score} out of {result.total}</h1></div>
         <div className="card">
-          {Object.keys(course.subjects).map(id => {
+          {Object.keys(course.subjects).filter(id => result.details.some(d => d.subject === id)).map(id => {
             const mine = result.details.filter(d => d.subject === id);
             return <div key={id} className="row"><b>{course.subjects[id].name}</b><span className="spacer" /><span className="muted small num">{mine.filter(d => d.ok).length}/{mine.length}</span></div>;
           })}

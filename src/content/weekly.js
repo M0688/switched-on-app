@@ -11,7 +11,13 @@ export const BANKS = { repair: REPAIR, gcse: GCSE };
 export const WEEK_PREFIX = 'wk-';
 export const PER_SUBJECT = 3;
 export const NOT_SURE = 'Not sure';
-export const weeklySize = courseId => Object.keys(BANKS[courseId] ?? {}).length * PER_SUBJECT;
+/** Subjects in this week's check: skips any the learner hasn't had a lesson in yet (e.g. a new subject). */
+export function weeklySubjects(attempts, courseId) {
+  const all = Object.keys(BANKS[courseId] ?? {});
+  const started = all.filter(s => attempts.some(a => a.subject === s));
+  return started.length ? started : all;
+}
+export const weeklySize = (courseId, attempts = []) => weeklySubjects(attempts, courseId).length * PER_SUBJECT;
 
 /** Monday (London date) of the week containing `now`. Each week has one check, keyed by it. */
 export function weekStart(now = new Date()) {
@@ -30,7 +36,8 @@ export function buildWeekly(attempts, courseId = 'repair') {
   const last = {}; // question text → { ok, at }
   for (const a of weeklyChecks(attempts).reverse()) for (const d of Array.isArray(a.details) ? a.details : []) last[d.q] = { ok: d.ok, at: a.created_at };
   const rank = q => !last[q] ? 1 : last[q].ok ? 2 : 0;
-  return Object.entries(BANKS[courseId]).flatMap(([subject, rows]) => {
+  const subjects = new Set(weeklySubjects(attempts, courseId));
+  return Object.entries(BANKS[courseId]).filter(([subject]) => subjects.has(subject)).flatMap(([subject, rows]) => {
     const order = shuffle(rows).sort((x, y) => rank(x[1]) - rank(y[1]) || (rank(x[1]) === 2 ? (last[x[1]].at < last[y[1]].at ? -1 : 1) : 0));
     return order.slice(0, PER_SUBJECT).map(([topic, q, right, ...wrong]) => {
       const o = [...shuffle([right, ...wrong]), NOT_SURE];

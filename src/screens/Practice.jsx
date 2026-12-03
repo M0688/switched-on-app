@@ -11,7 +11,7 @@ export default function Practice({ data }) {
     <main className="page">
       <div className="stack" style={{ gap: 4 }}><span className="eyebrow">All subjects</span><h1>Practice</h1>
         <p className="muted">New lessons come from your Today screen. Go back to any you've already done for extra practice. {course.extraPractice}</p></div>
-      {Object.entries(course.subjects).map(([id, subj]) => {
+      {Object.entries(course.subjects).filter(([, subj]) => !subj.retired).map(([id, subj]) => {
         const st = sessionStats(subj.sessions, data.attempts, data.writings);
         const skipped = s => isSkipped(course, data.attempts, s.session.key);
         const firstOpen = st.findIndex(s => !tried[id].has(s.session.key) && !skipped(s));
