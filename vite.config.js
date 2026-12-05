@@ -17,8 +17,8 @@ export default defineConfig({
       injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Switched On',
-        short_name: 'Switched On',
+        name: 'Bricking It',
+        short_name: 'Bricking It',
         description: 'Daily maths and English practice on the way to college.',
         theme_color: '#141c2b',
         background_color: '#141c2b',

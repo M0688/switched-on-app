@@ -26,7 +26,7 @@ export function PushSetup({ compact, student }) {
       {state === 'off' && (student
         ? <><b>Turn on reminders</b><p>Get a notification on this phone when it's time for your lessons.</p><div className="row"><button className="btn" onClick={turnOn}>Turn on reminders</button></div></>
         : <><b>Turn on alerts</b><p>Get a notification straight away if he seems upset in the app.</p><div className="row"><button className="btn" onClick={turnOn}>Turn on alerts</button></div></>)}
-      {state === 'ios-install' && <><b>Install the app to get {student ? 'reminders' : 'alerts'}</b><p>On iPhone, tap Share, then <b>Add to Home Screen</b>. Open Switched On from your home screen and turn them on there.</p></>}
+      {state === 'ios-install' && <><b>Install the app to get {student ? 'reminders' : 'alerts'}</b><p>On iPhone, tap Share, then <b>Add to Home Screen</b>. Open Bricking It from your home screen and turn them on there.</p></>}
       {state === 'denied' && <><b>{student ? 'Reminders are blocked' : 'Alerts are blocked'}</b><p>Notifications are turned off for this app. Turn them on in your phone's settings, then reopen the app.</p></>}
       {state === 'unsupported' && <><b>This browser can't show notifications</b><p>Open the app in Chrome (Android) or install it to your home screen (iPhone).</p></>}
       {state === 'unconfigured' && <p>Phone alerts aren't set up on the server yet. Alerts still appear on this page.</p>}

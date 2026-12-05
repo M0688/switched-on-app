@@ -4,7 +4,7 @@ export function Logo({ small }) {
   return (
     <div className="logo" style={small ? { fontSize: '1rem' } : null}>
       <svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#141c2b" /><path d="M290 64 136 288h104l-26 160 162-232H270z" fill="#f5b83d" /></svg>
-      Switched On
+      Bricking It
     </div>
   );
 }

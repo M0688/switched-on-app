@@ -12,7 +12,7 @@ registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')));
 self.addEventListener('push', event => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch { d = { body: event.data && event.data.text() }; }
-  event.waitUntil(self.registration.showNotification(d.title || 'Switched On', {
+  event.waitUntil(self.registration.showNotification(d.title || 'Bricking It', {
     body: d.body || '',
     tag: d.tag,
     renotify: true,
