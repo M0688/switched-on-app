@@ -55,7 +55,7 @@ label.field{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size
 /* Top bar */
 .top{display:flex;align-items:center;gap:10px}
 .logo{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:1.1rem}
-.logo svg{width:28px;height:28px}
+.logo svg,.logo img{width:28px;height:28px;display:block}
 
 /* Today */
 .task{display:flex;gap:14px;align-items:center;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:16px;width:100%}
