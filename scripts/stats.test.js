@@ -55,7 +55,7 @@ test('weekday schedule: core every day, extras by weekday', () => {
   const mon = todayPlan(SUBJECTS, [], [], new Date('2026-10-12T09:00:00Z'), SCHEDULE).map(p => p.subject);
   assert.deepEqual(mon, ['maths', 'english', 'science', 'bricklaying', 'electrical']); // todayPlan ignores from/until; dayPlan applies them
   const tue = todayPlan(SUBJECTS, [], [], new Date('2026-10-13T09:00:00Z'), SCHEDULE).map(p => p.subject);
-  assert.deepEqual(tue, ['maths', 'english', 'statistics', 'business']);
+  assert.deepEqual(tue, ['maths', 'english', 'estimating', 'business', 'statistics']); // dates applied in dayPlan
   assert.deepEqual(todayPlan(SUBJECTS, [], [], new Date('2026-10-17T09:00:00Z'), SCHEDULE), []);
   assert.deepEqual(todayPlan(SUBJECTS, [], [], new Date('2026-10-18T09:00:00Z'), SCHEDULE), []);
 });

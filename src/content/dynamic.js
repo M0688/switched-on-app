@@ -7,7 +7,7 @@ import { COURSES } from './courses.js';
 import { PREFIX as REPAIR_PREFIX } from './repair/index.js';
 import { shuffle } from './kit.js';
 
-const PREFIX = { maths: 'm', english: 'e', science: 'sc', statistics: 'st', business: 'b', electrical: 'el', bricklaying: 'bk', ...REPAIR_PREFIX };
+const PREFIX = { maths: 'm', english: 'e', science: 'sc', statistics: 'st', business: 'b', electrical: 'el', bricklaying: 'bk', estimating: 'es', ...REPAIR_PREFIX };
 const ownerOf = subject => Object.values(COURSES).find(c => c.subjects[subject]);
 const ALLOWED = new Set(['P', 'B', 'I', 'EM', 'STRONG', 'UL', 'OL', 'LI', 'DIV', 'SPAN', 'H3', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD', 'BR', 'SUP', 'SUB']);
 const CLASSES = new Set(['work', 'eyebrow', 'slip', 'tbl', 'x', 'y', 'muted', 'small']);
