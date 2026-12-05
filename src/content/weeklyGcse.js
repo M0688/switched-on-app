@@ -44,7 +44,7 @@ export const BANK = {
   estimating: [
     ['Area of a wall', 'What is the area of a wall 5 m long and 2 m high?', '10 m²', '7 m²', '12 m²', '25 m²'],
     ['Area of a wall', 'A 15 m² wall has a 2 m² window. How much brickwork is there?', '13 m²', '17 m²', '15 m²', '30 m²'],
-    ['Area of a wall', 'Area is measured in:', 'Square metres', 'Metres', 'Degrees', 'Litres'],
+    ['Area of a wall', 'Area is measured in:', 'Square metres', 'Cubic metres', 'Metres per second', 'Kilograms'],
     ['How many bricks?', 'About how many bricks per m² of half-brick wall?', '60', '6', '600', '16'],
     ['How many bricks?', 'How many bricks for a 3 m² half-brick wall?', '180', '63', '150', '200'],
     ['How many bricks?', 'You need 400 bricks plus 5% extra. How many do you order?', '420', '405', '440', '450'],
