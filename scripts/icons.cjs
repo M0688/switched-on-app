@@ -1,8 +1,8 @@
-// Renders PNG app icons from public/icon.svg. Run: node scripts/icons.cjs
+// Renders PNG app icons from public/icon.svg and public/icon-maskable.svg (drawn by hand: brick wall and trowel). Run: node scripts/icons.cjs
 const { chromium } = require(process.env.PW || 'playwright');
 const fs = require('fs'), path = require('path');
 const svg = fs.readFileSync(path.join(__dirname, '../public/icon.svg'), 'utf8');
-const maskable = svg.replace('rx="112"', 'rx="0"').replace('M290 64 136 288h104l-26 160 162-232H270z', 'M282 116 160 292h84l-20 124 128-182h-90z');
+const maskable = fs.readFileSync(path.join(__dirname, '../public/icon-maskable.svg'), 'utf8'); // full-bleed, trowel inside the safe zone
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage();
