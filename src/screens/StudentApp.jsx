@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { loadStudentData } from '../lib/api.js';
+import { loadStudentData, notifyDayDone } from '../lib/api.js';
+import { dayPlan } from '../lib/plan.js';
+import { dayKey } from '../lib/stats.js';
 import { Tabs, useRoute } from '../components/ui.jsx';
 import Today from './Today.jsx';
 import Practice from './Practice.jsx';
@@ -23,6 +25,16 @@ export default function StudentApp({ profile, banner = null }) {
   const [err, setErr] = useState('');
   const reload = useCallback(() => loadStudentData(profile.id).then(setData).catch(e => setErr(e.message)), [profile.id]);
   useEffect(() => { reload(); }, [reload]);
+
+  // When every planned lesson for today is done, tell his parents (once a day; the server also dedupes).
+  useEffect(() => {
+    if (!data || !course.rewards) return;
+    const plan = dayPlan(course.subjects, course.schedule, data.attempts, data.writings);
+    if (plan.weekend || !plan.items.length || !plan.items.every(i => i.finished)) return;
+    const key = 'so-day-done-' + dayKey(new Date());
+    try { if (localStorage.getItem(key)) return; } catch { /* private mode */ }
+    notifyDayDone().then(() => { try { localStorage.setItem(key, '1'); } catch { /* private mode */ } }).catch(() => {});
+  }, [data, course]);
 
   const [top, arg] = route;
   const tab = ['practice', 's', 'writing'].includes(top) ? 'practice' : top === 'progress' ? 'progress' : top === 'help' ? 'help' : top === 'settings' ? 'settings' : 'today';

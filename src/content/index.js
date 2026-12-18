@@ -10,6 +10,7 @@ import science2 from './science2.js';
 import electrical2 from './electrical2.js';
 import electrical0 from './electrical0.js';
 import bricklaying from './bricklaying.js';
+import bricklayingPractical from './bricklayingPractical.js';
 import estimating from './estimating.js';
 
 const def = (id, prefix, name, sessions, extra = {}) =>
@@ -22,7 +23,7 @@ export const SUBJECTS = Object.fromEntries([
   def('science', 'sc', 'Science', [...science.filter(s => s.id !== 's2'), ...science2, ...science.filter(s => s.id === 's2')], { icon: '⚗', qual: 'IGCSE Double Award' }),
   def('estimating', 'es', 'Estimating and geometry', estimating, { icon: '△', qual: 'Maths for bricklaying', from: '2026-12-07' }),
   def('business', 'b', 'Business', business, { icon: '£', qual: 'GCSE' }),
-  def('bricklaying', 'bk', 'Bricklaying', bricklaying, { icon: '▦', qual: 'Getting ready for college', from: '2026-12-04' }),
+  def('bricklaying', 'bk', 'Bricklaying', [...bricklaying, ...bricklayingPractical], { icon: '▦', qual: 'Getting ready for college', from: '2026-12-04' }),
   // Electrical was replaced by Bricklaying from Fri 4 Dec 2026. Kept (retired) so his past lessons still count.
   // Statistics was replaced by Estimating and geometry from Mon 7 Dec 2026. Kept (retired) so past lessons still count.
   def('statistics', 'st', 'Statistics', statistics, { icon: '%', qual: 'GCSE', until: '2026-12-07', retired: true }),

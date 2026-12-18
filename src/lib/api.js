@@ -56,6 +56,7 @@ async function invoke(name, body) {
 }
 export const markWriting = id => invoke('mark-writing', { submission_id: id });
 export const askTutor = (p) => invoke('tutor', p);
+export const notifyDayDone = () => invoke('day-done', {});
 
 export async function tutorThreads(userId) {
   return must(await supabase.from('tutor_messages').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(300));

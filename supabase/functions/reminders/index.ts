@@ -13,7 +13,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 
 const DEFAULT_TIMES = ['09:00'];
-const SCHEDULE: Record<number, string[]> = { 1: ['Science', 'Electrical'], 2: ['Statistics', 'Business'], 3: ['Science', 'Electrical'], 4: ['Statistics', 'Business'], 5: ['Science', 'Electrical'] };
+const SCHEDULE: Record<number, string[]> = { 1: ['Science', 'Bricklaying'], 2: ['Estimating', 'Business'], 3: ['Science', 'Bricklaying'], 4: ['Estimating', 'Business'], 5: ['Science', 'Bricklaying'] };
 const REPAIR_SUBJECTS = 'Components, testing, PCBs, phones, motherboards and consoles';
 
 let vapidReady = false;
