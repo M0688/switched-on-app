@@ -2,8 +2,8 @@
    so it can never go down, and the parent's sign-offs are subtracted to give the bank.
 
    Rules (agreed with Mitchell, 12 Oct 2026):
-   - 10 min for each PLANNED lesson he completes: 3 blocks a day x the day's subjects (Mon-Fri).
-     Extra practice doesn't count. At most 10 hours a week.
+   - 10 min for each PLANNED lesson he completes: 3 a day per subject (6 from Mon 21 Dec 2026, when his lessons
+     were doubled) x the day's subjects (Mon-Fri). Extra practice doesn't count.
    - Hidden minimum (he isn't told): 6/8 or better always counts; 4/8 or 5/8 counts only with 3+ minutes spent;
      under 4/8 never counts. Random clicking scores about 2/8, so this catches it without punishing a quick 8/8.
    - The writing task counts as completed when he submits it (it has no score).
@@ -15,7 +15,7 @@
      including 26 Oct 2026 can still earn it that way, so nothing already earned is taken away.
    - Hours never expire and are never taken away. */
 import { dayKey, addDays } from './stats.js';
-import { replay, scheduledOn, PER_DAY } from './plan.js';
+import { replay, scheduledOn, perDay } from './plan.js';
 
 export const LESSON_MIN = 10;
 export const BONUS_MIN = 24 * 60;
@@ -57,7 +57,7 @@ export function computeRewards({ subjects, schedule, attempts, writings, log = [
   byWeek[thisWeekKey] ??= { weekStart: thisWeekKey, days: {}, lessons: [] };
 
   const subjectsOn = d => Object.keys(subjects).filter(id => scheduledOn(subjects, schedule, id, noon(d)));
-  const fullAndPerfect = (rows) => rows.length >= PER_DAY && rows.filter(r => !r.writing).every(r => r.perfect);
+  const fullAndPerfect = (rows, d) => rows.length >= perDay(schedule, noon(d)) && rows.filter(r => !r.writing).every(r => r.perfect);
 
   // The old bonus (weeks up to 26 Oct 2026): a perfect day, or a perfect subject week.
   function oldBonus(week) {
@@ -66,7 +66,7 @@ export function computeRewards({ subjects, schedule, attempts, writings, log = [
       const subs = subjectsOn(d);
       const rows = week.days[d];
       const scored = rows.filter(r => !r.writing);
-      if (subs.length && scored.length && subs.every(id => fullAndPerfect(rows.filter(r => r.subject === id)))) {
+      if (subs.length && scored.length && subs.every(id => fullAndPerfect(rows.filter(r => r.subject === id), d))) {
         return { reason: 'perfect-day', day: d, label: `100% on every lesson on ${noon(d).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' })}` };
       }
     }
@@ -76,7 +76,7 @@ export function computeRewards({ subjects, schedule, attempts, writings, log = [
         const days = [0, 1, 2, 3, 4].map(i => addDays(week.weekStart, i)).filter(d => subjectsOn(d).includes(id));
         if (!days.length || days.some(d => d > today)) continue;
         const rows = days.map(d => (week.days[d] ?? []).filter(r => r.subject === id));
-        if (rows.every(fullAndPerfect) && rows.flat().some(r => !r.writing)) {
+        if (rows.every((r, i) => fullAndPerfect(r, days[i])) && rows.flat().some(r => !r.writing)) {
           return { reason: 'perfect-subject', subject: id, label: `100% in ${subjects[id].name} all week` };
         }
       }
@@ -90,12 +90,12 @@ export function computeRewards({ subjects, schedule, attempts, writings, log = [
     week.bonus = null;
     // Weekly bonus: every planned lesson done (Mon-Fri), with a running average of 75% or more.
     const weekDays = [0, 1, 2, 3, 4].map(i => addDays(week.weekStart, i));
-    const planned = weekDays.reduce((t, d) => t + subjectsOn(d).length * PER_DAY, 0);
+    const planned = weekDays.reduce((t, d) => t + subjectsOn(d).length * perDay(schedule, noon(d)), 0);
     const scored = week.lessons.filter(l => !l.writing);
     const got = scored.reduce((t, l) => t + l.score, 0), out = scored.reduce((t, l) => t + l.total, 0);
     runGot += got; runOut += out;
     week.progress = { planned, done: week.lessons.length, weekAvg: out ? got / out : null, avg: runOut ? runGot / runOut : null };
-    const allDone = planned > 0 && weekDays.every(d => subjectsOn(d).every(id => (week.days[d] ?? []).filter(r => r.subject === id).length >= PER_DAY));
+    const allDone = planned > 0 && weekDays.every(d => subjectsOn(d).every(id => (week.days[d] ?? []).filter(r => r.subject === id).length >= perDay(schedule, noon(d))));
     if (week.weekStart >= NEW_RULE_FROM && allDone && week.progress.avg >= WEEK_AVG)
       week.bonus = { reason: 'full-week', label: `every lesson done, with a ${Math.round(week.progress.avg * 100)}% running average` };
     if (!week.bonus && week.weekStart <= OLD_RULE_UNTIL) week.bonus = oldBonus(week);
@@ -112,8 +112,8 @@ export function computeRewards({ subjects, schedule, attempts, writings, log = [
     earnedMin, usedMin, availableMin: Math.max(0, earnedMin - usedMin),
     weeks: Object.values(byWeek).sort((a, b) => b.weekStart.localeCompare(a.weekStart)),
     thisWeek, lessons,
-    perfectDayToday: subsToday.length > 0 && subsToday.every(id => fullAndPerfect(todayRows.filter(r => r.subject === id))),
-    weekMax: (() => { let n = 0; for (let i = 0; i < 5; i++) n += subjectsOn(addDays(thisWeekKey, i)).length * PER_DAY; return n * LESSON_MIN; })(),
+    perfectDayToday: subsToday.length > 0 && subsToday.every(id => fullAndPerfect(todayRows.filter(r => r.subject === id), today)),
+    weekMax: (() => { let n = 0; for (let i = 0; i < 5; i++) { const d = addDays(thisWeekKey, i); n += subjectsOn(d).length * perDay(schedule, noon(d)); } return n * LESSON_MIN; })(),
   };
 }
 

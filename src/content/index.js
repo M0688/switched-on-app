@@ -39,6 +39,7 @@ export const SCHEDULE = {
   5: ['science', 'bricklaying', 'electrical'],
   6: [], 0: [],
   allDay: true, // all of the day's lessons open from the start of the day (no 1pm/5pm/9pm blocks)
+  perDayFrom: { '2026-12-21': 6 }, // lessons doubled from Mon 21 Dec 2026: 6 per subject a day (was 3)
 };
 
 export const ALL = Object.values(SUBJECTS).flatMap(s => s.sessions);

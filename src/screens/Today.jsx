@@ -93,13 +93,13 @@ export default function Today({ profile, data }) {
         {plan.items.map(p => {
           const href = p.next.writing ? '#/writing' : '#/s/' + p.next.key;
           const last = p.results[p.results.length - 1];
-          const sub = p.finished ? `All ${PER_DAY} done today${last && !last.writing ? `. Last score ${last.score}/8` : ''}.`
-            : p.canStart ? `${p.review ? 'Review \u00b7 ' : ''}Lesson ${p.done + 1} of ${PER_DAY} today`
-            : `${p.done} of ${PER_DAY} done. Next opens at ${blockLabel(p.done)}.`;
+          const sub = p.finished ? `All ${p.perDay} done today${last && !last.writing ? `. Last score ${last.score}/8` : ''}.`
+            : p.canStart ? `${p.review ? 'Review \u00b7 ' : ''}Lesson ${p.done + 1} of ${p.perDay} today`
+            : `${p.done} of ${p.perDay} done. Next opens at ${blockLabel(Math.floor(p.done / (p.perDay / PER_DAY)))}.`;
           const inner = (<>
             <span className="ic">{p.finished ? '\u2713' : course.subjects[p.subject].icon}</span>
             <span className="t"><span className="eyebrow">{p.name}</span><b>{p.finished ? 'Finished for today' : p.next.title}</b><span>{sub}</span></span>
-            <span className="pips" aria-hidden="true">{Array.from({ length: PER_DAY }, (_, i) => <i key={i} className={i < p.done ? 'on' : ''} />)}</span>
+            <span className="pips" aria-hidden="true">{Array.from({ length: p.perDay }, (_, i) => <i key={i} className={i < p.done ? 'on' : ''} />)}</span>
           </>);
           return p.canStart
             ? <a key={p.subject} href={href} className="task" style={{ textDecoration: 'none', color: 'inherit' }}>{inner}</a>

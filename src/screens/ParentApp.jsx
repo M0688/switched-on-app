@@ -6,7 +6,7 @@ import { supabase } from '../lib/supabase.js';
 import { Logo, Tabs, useRoute, when } from '../components/ui.jsx';
 import Progress from './Progress.jsx';
 import Feedback from '../components/Feedback.jsx';
-import { dayPlan, PER_DAY } from '../lib/plan.js';
+import { dayPlan } from '../lib/plan.js';
 import { BlockStrip } from './Today.jsx';
 import { SUBJECTS, SCHEDULE } from '../content/index.js';
 
@@ -112,7 +112,7 @@ export default function ParentApp({ profile }) {
           {plan.weekend ? <p className="muted">Weekend: no lessons. Back on Monday.</p> : (SCHEDULE.allDay ? null : <BlockStrip plan={plan} />)}
           {plan.items.map(p => <div key={p.subject} className="row"><b>{p.name}</b>
             <span className="muted small num">{p.results.map(r => r.writing ? 'writing' : `${r.score}/8`).join(' \u00b7 ') || 'not started'}</span><span className="spacer" />
-            <span className={'pill ' + (p.finished ? 'good' : p.done ? 'warn' : 'quiet')}>{p.done}/{PER_DAY}</span></div>)}
+            <span className={'pill ' + (p.finished ? 'good' : p.done ? 'warn' : 'quiet')}>{p.done}/{p.perDay}</span></div>)}
         </div>
       </div>
       <Progress profile={kid} data={data} />
