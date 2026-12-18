@@ -84,9 +84,9 @@ export default function ParentApp({ profile }) {
   else if (!data) body = <main className="page"><p className="muted">Loading {kid?.display_name}'s work…</p></main>;
   else if (tab === 'writing') body = (
     <main className="page"><h1>{kid.display_name}'s writing</h1>
-      {!data.writings.length && <p className="muted">Nothing written yet. The writing task is lesson 6 of English.</p>}
-      {data.writings.map(w => (
-        <details key={w.id} className="card" open={w === data.writings[0]}>
+      {!data.writings.length && !data.projects.length && <p className="muted">Nothing written yet. The writing task is lesson 6 of English; projects are on his Today screen.</p>}
+      {[...data.projects, ...data.writings].sort((a, b) => b.created_at.localeCompare(a.created_at)).map((w, i) => (
+        <details key={w.id} className="card" open={i === 0}>
           <summary>{w.title} <span className="muted small" style={{ fontWeight: 400 }}>· {when(w.created_at)}</span></summary>
           <div className="stack" style={{ marginTop: 10 }}>
             {w.status === 'marked' ? <Feedback fb={w.feedback} parent /> : <p className="muted">Not marked yet.</p>}

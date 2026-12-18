@@ -1,3 +1,4 @@
+import { isProjectTitle } from '../content/projects.js';
 import { supabase } from './supabase.js';
 
 const must = ({ data, error }) => { if (error) throw new Error(friendly(error.message)); return data; };
@@ -28,7 +29,9 @@ export async function loadStudentData(userId) {
     supabase.from('writing_submissions').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(500),
     supabase.from('fishing_log').select('*').eq('student_id', userId).order('created_at', { ascending: false }).limit(1000),
   ]);
-  return { attempts: must(a), writings: must(w), fishing: must(f) };
+  const all = must(w);
+  // Project write-ups are kept apart from the English writing task, so they don't count as English lessons.
+  return { attempts: must(a), writings: all.filter(x => !isProjectTitle(x.title)), projects: all.filter(x => isProjectTitle(x.title)), fishing: must(f) };
 }
 
 export async function saveAttempt(row) {

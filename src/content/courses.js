@@ -10,7 +10,7 @@ export const COURSES = {
     id: 'gcse', name: 'GCSE', subjects: gcse.SUBJECTS, schedule: gcse.SCHEDULE, all: gcse.ALL,
     planSubjects: same(gcse.SUBJECTS), rewards: true, assessment: false, weekly: true, dayWord: 'school day',
     lessonMinutes: 20, extraPractice: 'Extra practice doesn’t earn fishing time.',
-    weekendTutor: false,
+    weekendTutor: false, projects: true,
   },
   repair: {
     id: 'repair', name: 'Circuit board repair', subjects: repair.SUBJECTS, schedule: repair.SCHEDULE, all: repair.ALL,

@@ -15,6 +15,16 @@ Targets must be specific and doable in his next piece (e.g. "Start a new paragra
 The parent note is 1-2 sentences for a parent who is not confident marking English: what he did well and what to practise at home.
 Always respond by calling the record_feedback tool.`;
 
+// Projects (titles starting "Project: ") are longer pieces on bricklaying and his other subjects.
+const PROJECT_SYSTEM = `You are an encouraging teacher marking a written project by a 15-year-old home-educated student in England who wants to become a bricklayer.
+He is around GCSE grade 1-2 in English and aiming for grade 4. The project title tells you the task (bricklaying, estimating, science, business or English).
+Mark two things: how accurate and complete the subject knowledge is, and how clear the writing is (paragraphs, sentences, spelling).
+If the task involves calculations, check every number and say plainly if one is wrong, with the right working.
+Write to him directly ("you"), in plain words. grade_estimate is a short verdict such as "Good project" or "Needs more detail" (not a GCSE grade unless the project is English).
+content_and_organisation covers the subject knowledge and structure; technical_accuracy covers the English. Pick at most 6 corrections, quoting his exact words; corrections may fix facts or English.
+Targets must be specific and doable next time. The parent note is 1-2 sentences: what he understood and what to talk through with him.
+Always respond by calling the record_feedback tool.`;
+
 const TOOL = {
   name: 'record_feedback',
   description: 'Record marking feedback for the student.',
@@ -68,7 +78,7 @@ Deno.serve(async (req) => {
     let out;
     try {
       out = await callClaude({
-        model: MODEL, max_tokens: 2000, system: SYSTEM,
+        model: MODEL, max_tokens: 2000, system: String(sub.title).startsWith('Project: ') ? PROJECT_SYSTEM : SYSTEM,
         tools: [TOOL], tool_choice: { type: 'tool', name: 'record_feedback' },
         messages: [{ role: 'user', content: `Title: ${sub.title}\nWord count: ${sub.word_count}\n\n<writing>\n${sub.body}\n</writing>` }],
       });

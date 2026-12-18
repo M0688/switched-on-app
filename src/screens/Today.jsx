@@ -107,6 +107,13 @@ export default function Today({ profile, data }) {
         })}
       </div>}
 
+      {course.projects && !needsPlacement && (
+        <div className="row" style={{ gap: 10 }}>
+          <a href="#/projects" className="card" style={{ flex: 1, textDecoration: 'none', color: 'inherit' }}><span className="eyebrow">Write</span><b>Projects</b><span className="muted small">Longer pieces, marked by Claude</span></a>
+          <a href="#/reading" className="card" style={{ flex: 1, textDecoration: 'none', color: 'inherit' }}><span className="eyebrow">Read</span><b>Reading list</b><span className="muted small">Articles to read online</span></a>
+        </div>
+      )}
+
       {course.rewards && <FishingCard data={data} link="#/fishing" />}
 
       <StreakCard attempts={attempts} writings={writings} />

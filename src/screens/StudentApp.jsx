@@ -12,6 +12,8 @@ import { FishingPage } from '../components/Fishing.jsx';
 import Assessment from './Assessment.jsx';
 import WeeklyCheck from './WeeklyCheck.jsx';
 import Settings from './Settings.jsx';
+import Projects from './Projects.jsx';
+import Reading from './Reading.jsx';
 import { useCourse } from '../lib/course.js';
 
 export default function StudentApp({ profile, banner = null }) {
@@ -42,6 +44,8 @@ export default function StudentApp({ profile, banner = null }) {
   else if (top === 'settings') body = <Settings profile={profile} />;
   else if (top === 'assess' && course.assessment) body = <Assessment onSaved={reload} />;
   else if (top === 'weekly' && course.weekly) body = <WeeklyCheck data={data} onSaved={reload} />;
+  else if (top === 'projects' && course.projects) body = <Projects data={data} onSaved={reload} id={arg} />;
+  else if (top === 'reading' && course.projects) body = <Reading />;
   else if (top === 'fishing' && course.rewards) body = <FishingPage data={data} />;
   else body = <Today profile={profile} data={data} />;
 
