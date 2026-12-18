@@ -47,7 +47,7 @@ export default function App() {
 }
 
 /* A parent who also follows a course of their own gets a switch between "My course" and the family view. */
-const PARENT_ONLY = ['alerts', 'fishing', 'writing', 'chats'];
+const PARENT_ONLY = ['alerts', 'fishing', 'writing', 'chats', 'check'];
 const MODE_KEY = 'switched-on-mode';
 
 function ParentWithCourse({ profile }) {

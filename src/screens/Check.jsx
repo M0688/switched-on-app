@@ -51,7 +51,7 @@ function LessonDetail({ a, flags, onChange }) {
     {list.map((d, i) => (
       <div key={i} className="corr" style={{ borderLeftColor: d.ok ? 'var(--good)' : 'var(--bad)' }}>
         <b>{i + 1}. {d.q}</b><br />
-        His answer: {d.ok ? <span className="y">✓ {d.given}</span> : <span className="x">✗ {d.given ?? 'no answer'}</span>}
+        His answer: {d.ok ? <span className="y">✓ {d.given}</span> : d.given === 'Not sure' ? <span className="pill warn">Not sure</span> : <span className="x">✗ {d.given ?? 'no answer'}</span>}
         {!d.ok && <><br />Right answer: <span className="y">{d.answer}</span></>}
         {Array.isArray(d.options) && <><br /><span className="muted">Options: {d.options.join(' · ')}</span></>}
         {d.tries > 1 && <span className="muted"> · got it on 2nd try</span>}
@@ -70,6 +70,56 @@ function WritingDetail({ w }) {
     <p className="muted">{w.word_count} words</p>
     {w.status === 'marked' ? <Feedback fb={w.feedback} parent /> : <p className="muted">Not marked yet.</p>}
   </div>;
+}
+
+const SUBJECT_NAMES = { weekly: 'Weekly check', ...Object.fromEntries(Object.entries(SUBJECTS).map(([k, v]) => [k, v.name])) };
+const titleOf = (course, a) => a.session_key?.startsWith('wk-')
+  ? `Weekly check, w/c ${new Date(a.session_key.slice(3) + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`
+  : findSession(course, a.session_key)?.title ?? a.session_key;
+
+/** Every lesson he has finished, sent to Dad or not, newest first, with filters. */
+function AllLessons({ course, data, onChange }) {
+  const [subj, setSubj] = useState('all');
+  const [range, setRange] = useState('7');
+  const [lowOnly, setLowOnly] = useState(false);
+  const [shown, setShown] = useState(30);
+  const since = range === 'all' ? 0 : Date.now() - Number(range) * 86400000;
+  const checkOf = id => (data.checks ?? []).find(c => c.ref_id === id);
+  const list = data.attempts
+    .filter(a => (subj === 'all' || a.subject === subj) && Date.parse(a.created_at) >= since)
+    .filter(a => !lowOnly || a.score / Math.max(1, a.total) < 0.625 || (a.details ?? []).some(d => d.given === 'Not sure'))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const subjects = [...new Set(data.attempts.map(a => a.subject))].filter(Boolean);
+  return (
+    <section className="stack">
+      <h2>All his lessons</h2>
+      <p className="muted small">Every lesson he finishes appears here, whether or not he taps Show Dad.</p>
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+        <select value={subj} onChange={e => { setSubj(e.target.value); setShown(30); }} aria-label="Subject">
+          <option value="all">All subjects</option>{subjects.map(s => <option key={s} value={s}>{SUBJECT_NAMES[s] ?? s}</option>)}</select>
+        <select value={range} onChange={e => { setRange(e.target.value); setShown(30); }} aria-label="Dates">
+          <option value="1">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="all">All time</option></select>
+        <label className="small"><input type="checkbox" checked={lowOnly} onChange={e => setLowOnly(e.target.checked)} /> Low scores or "Not sure" only</label>
+      </div>
+      {!list.length && <p className="muted">No lessons match.</p>}
+      {list.slice(0, shown).map(a => {
+        const low = a.score / Math.max(1, a.total) < 0.625, notSure = (a.details ?? []).filter(d => d.given === 'Not sure').length, c = checkOf(a.id);
+        return (
+          <details key={a.id} className="card">
+            <summary><b>{titleOf(course, a)}</b> <span className={'pill ' + (low ? 'bad' : 'good')}>{a.score}/{a.total}</span>
+              {notSure > 0 && <> <span className="pill warn">{notSure} not sure</span></>}
+              {c?.confirmed_at && <> <span className="pill good">Checked</span></>}
+              <br /><span className="muted small" style={{ fontWeight: 400 }}>{SUBJECT_NAMES[a.subject] ?? a.subject} · {when(a.created_at)}{a.duration_s ? ` · took ${mins(a.duration_s)}` : ''}</span></summary>
+            <div className="stack" style={{ marginTop: 10 }}>
+              <LessonDetail a={a} flags={data.flags} onChange={onChange} />
+              {c && !c.confirmed_at && <p className="muted small">He has sent this to you; confirm it above.</p>}
+            </div>
+          </details>
+        );
+      })}
+      {list.length > shown && <button className="btn ghost" onClick={() => setShown(shown + 30)}>Show more ({list.length - shown} left)</button>}
+    </section>
+  );
 }
 
 export default function Check({ kid, data, onChange }) {
@@ -113,7 +163,8 @@ export default function Check({ kid, data, onChange }) {
       {!pending.length && <p className="muted">Nothing waiting. When he taps Show Dad on a lesson, it appears here with every question and his answers.</p>}
       {pending.map((c, i) => item(c, i === 0))}
       {pending.length > 1 && <button className="btn ghost" disabled={busy} onClick={() => confirm(pending.map(c => c.id))}>Mark all {pending.length} as checked</button>}
-      {done.length > 0 && <><h3>Checked recently</h3>{done.map(c => item(c, false))}</>}
+      {done.length > 0 && <details><summary><b>Checked recently ({done.length})</b></summary><div className="stack" style={{ marginTop: 8 }}>{done.map(c => item(c, false))}</div></details>}
+      <AllLessons course={course} data={data} onChange={onChange} />
     </main>
   );
 }
