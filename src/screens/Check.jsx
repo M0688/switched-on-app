@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { confirmChecks } from '../lib/api.js';
+import { confirmChecks, flagQuestion } from '../lib/api.js';
 import { when } from '../components/ui.jsx';
 import Feedback from '../components/Feedback.jsx';
 import { COURSES, findSession } from '../content/courses.js';
@@ -8,7 +8,41 @@ import { SUBJECTS, SCHEDULE } from '../content/index.js';
 
 const mins = s => s < 60 ? `${s} sec` : `${Math.round(s / 60)} min`;
 
-function LessonDetail({ a }) {
+const VERDICT = { ok: 'Question looks fine', wrong_answer: 'The marked answer is wrong', more_than_one_right: 'More than one answer is right', unclear: 'The question is unclear', other_problem: 'There is a problem with this question' };
+
+function Flag({ a, i, flags, onChange }) {
+  const existing = flags?.find(f => f.attempt_id === a.id && f.q_index === i);
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [flag, setFlag] = useState(null);
+  const f = flag ?? existing;
+  if (f?.review) {
+    const r = f.review;
+    return <div className="note" style={{ marginTop: 6 }}>
+      <b>{r.verdict === 'ok' ? '✓ ' : '⚑ '}{VERDICT[r.verdict] ?? 'Reviewed'}</b><br />{r.explanation}
+      {r.correct_answer && <><br />Right answer: <b>{r.correct_answer}</b></>}
+      {r.student_was_right && <><br /><b>His answer should have been marked right.</b></>}
+      {r.suggested_fix && <><br /><span className="muted">Fix: {r.suggested_fix}</span></>}
+      {r.verdict !== 'ok' && <><br /><span className="muted">Saved for fixing in the lessons.</span></>}
+    </div>;
+  }
+  if (!open) return <button className="btn link small" onClick={() => setOpen(true)}>⚑ Flag this question</button>;
+  async function send() {
+    setBusy(true); setErr('');
+    try { const { flag } = await flagQuestion(a.id, i, note.trim()); setFlag(flag); onChange?.(); } catch (e) { setErr(e.message); }
+    setBusy(false);
+  }
+  return <div className="stack" style={{ gap: 6, marginTop: 6 }}>
+    <textarea value={note} onChange={e => setNote(e.target.value)} placeholder="What looks wrong? (optional)" style={{ minHeight: 60 }} aria-label="What looks wrong" />
+    <div className="row"><button className="btn small" disabled={busy} onClick={send}>{busy ? 'Claude is checking it…' : 'Send for review'}</button>
+      <button className="btn link small" disabled={busy} onClick={() => setOpen(false)}>Cancel</button></div>
+    {err && <p className="err small">{err}</p>}
+  </div>;
+}
+
+function LessonDetail({ a, flags, onChange }) {
   if (!a) return <p className="muted small">This lesson couldn’t be found.</p>;
   const list = a.details || [];
   return <div className="stack small" style={{ gap: 6 }}>
@@ -22,6 +56,8 @@ function LessonDetail({ a }) {
         {Array.isArray(d.options) && <><br /><span className="muted">Options: {d.options.join(' · ')}</span></>}
         {d.tries > 1 && <span className="muted"> · got it on 2nd try</span>}
         {d.away > 0 && <><br /><span className="err">Left the app for {d.away} s</span></>}
+        {d.why && <><br /><span className="muted">Explanation he saw: {d.why}</span></>}
+        <br /><Flag a={a} i={i} flags={flags} onChange={onChange} />
       </div>
     ))}
   </div>;
@@ -59,7 +95,7 @@ export default function Check({ kid, data, onChange }) {
       <div className="stack" style={{ marginTop: 10 }}>
         {c.kind === 'lesson' ? <>
           {(() => { const a = attempt(c.ref_id), s = a && findSession(course, a.session_key); return s ? <p className="muted small">{course.subjects[s.subject]?.name} · {s.title}</p> : null; })()}
-          <LessonDetail a={attempt(c.ref_id)} /></> : <WritingDetail w={writing(c.ref_id)} />}
+          <LessonDetail a={attempt(c.ref_id)} flags={data.flags} onChange={onChange} /></> : <WritingDetail w={writing(c.ref_id)} />}
         {!c.confirmed_at && <button className="btn" disabled={busy} onClick={() => confirm([c.id])}>Checked ✓</button>}
       </div>
     </details>

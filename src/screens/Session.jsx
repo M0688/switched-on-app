@@ -141,7 +141,8 @@ export default function Session({ sessionKey, data, onSaved }) {
       duration_s: Math.round((Date.now() - started.current) / 1000),
       details: list.map(q => ({ q: q.q, kind: q.o ? 'mc' : 'number', ok: q.ok, given: q.o ? q.o[q.chosen] : q.last, answer: q.o ? q.o[q.a] : String(q.a),
         options: q.o ?? undefined, tries: q.tries ?? 1, secs: q.at ? Math.round((q.at - started.current) / 1000) : null,
-        away: q.away || 0, afterBack: q.afterBack ?? null })),
+        away: q.away || 0, afterBack: q.afterBack ?? null,
+        why: q.s ? String(q.s).slice(0, 400) : undefined, passage: q.p ? String(q.p).slice(0, 1200) : undefined })),
     };
     try { const rowSaved = await saveAttempt(row); clearDraft(session.key); setSavedId(rowSaved.id); setSaved(score); setSaveErr(''); onSaved(); }
     catch (e) { setSaveErr(e.message); }
