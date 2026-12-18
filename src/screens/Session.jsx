@@ -5,6 +5,7 @@ import { useCourse } from '../lib/course.js';
 import { loadDraft, saveDraft, clearDraft } from '../lib/draft.js';
 import { lessonAccess } from '../lib/plan.js';
 import { saveAttempt } from '../lib/api.js';
+import ShowDad from '../components/ShowDad.jsx';
 import { PASS } from '../lib/stats.js';
 import { TutorSheet, newThread } from '../components/Tutor.jsx';
 import { rewardsFor, Float } from '../components/Fishing.jsx';
@@ -199,6 +200,7 @@ export default function Session({ sessionKey, data, onSaved }) {
             : saved >= 4 ? 'Not bad. Read the explanations on the ones you missed; this lesson will come back for review later.'
             : 'This one needs more work. Read through the answers above; it will come back for review later.'}</p>
           {course.rewards && <FishingNote data={data} attemptId={savedId} />}
+          {course.rewards && <ShowDad kind="lesson" refId={savedId} label={`${course.subjects[session.subject]?.name ?? ''}: ${session.title} (${saved}/${qs.length})`} checks={data.checks} onSent={onSaved} />}
           <div className="row"><a className="btn" href="#/today">Back to Today</a><button className="btn ghost" onClick={again}>New questions</button></div>
         </div>
       )}

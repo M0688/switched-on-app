@@ -24,14 +24,15 @@ export async function setupStudent(name, code) { return must(await supabase.rpc(
 export async function joinAsParent(name, code) { return must(await supabase.rpc('join_as_parent', { p_name: name, p_code: code })); }
 
 export async function loadStudentData(userId) {
-  const [a, w, f] = await Promise.all([
+  const [a, w, f, c] = await Promise.all([
     supabase.from('attempts').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(5000),
     supabase.from('writing_submissions').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(500),
     supabase.from('fishing_log').select('*').eq('student_id', userId).order('created_at', { ascending: false }).limit(1000),
+    supabase.from('lesson_checks').select('*').eq('student_id', userId).order('requested_at', { ascending: false }).limit(1000),
   ]);
   const all = must(w);
   // Project write-ups are kept apart from the English writing task, so they don't count as English lessons.
-  return { attempts: must(a), writings: all.filter(x => !isProjectTitle(x.title)), projects: all.filter(x => isProjectTitle(x.title)), fishing: must(f) };
+  return { attempts: must(a), writings: all.filter(x => !isProjectTitle(x.title)), projects: all.filter(x => isProjectTitle(x.title)), fishing: must(f), checks: c.error ? [] : c.data };
 }
 
 export async function saveAttempt(row) {
@@ -57,6 +58,11 @@ async function invoke(name, body) {
 export const markWriting = id => invoke('mark-writing', { submission_id: id });
 export const askTutor = (p) => invoke('tutor', p);
 export const notifyDayDone = () => invoke('day-done', {});
+export const showDad = (kind, refId, label) => invoke('show-dad', { kind, ref_id: refId, label });
+export async function confirmChecks(ids) {
+  const { data: u } = await supabase.auth.getUser();
+  return must(await supabase.from('lesson_checks').update({ confirmed_at: new Date().toISOString(), confirmed_by: u.user.id }).in('id', ids).is('confirmed_at', null).select());
+}
 
 export async function tutorThreads(userId) {
   return must(await supabase.from('tutor_messages').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(300));

@@ -4,6 +4,7 @@ import { placement } from '../content/courses.js';
 import { weeklyOpen, weeklyDone, weeklySize } from '../content/weekly.js';
 import { streak, activity, dayKey } from '../lib/stats.js';
 import { dayPlan, BLOCK_HOURS, PER_DAY, blockLabel } from '../lib/plan.js';
+import { dayStatus } from '../lib/checks.js';
 import { Logo } from '../components/ui.jsx';
 import { supabase } from '../lib/supabase.js';
 import { FishingCard } from '../components/Fishing.jsx';
@@ -106,6 +107,13 @@ export default function Today({ profile, data }) {
             : <div key={p.subject} className={'task' + (p.finished ? ' done' : ' wait')}>{inner}</div>;
         })}
       </div>}
+
+      {course.rewards && (() => { const st = dayStatus(course.subjects, course.schedule, data); return !st.weekend && st.planned > 0 && (
+        <div className="card" style={st.done ? { borderColor: 'var(--good)', borderWidth: 2 } : {}}>
+          <span className="eyebrow">Dad’s check</span>
+          {st.done ? <b>Dad has checked everything. You’re done for today.</b>
+            : <span>{st.confirmed} of {st.planned} lessons checked by Dad. {st.sent < st.planned ? 'Tap Show Dad at the end of each lesson.' : 'Waiting for Dad.'} Today isn’t done until Dad has checked them all.</span>}
+        </div>); })()}
 
       {course.projects && !needsPlacement && (
         <div className="row" style={{ gap: 10 }}>

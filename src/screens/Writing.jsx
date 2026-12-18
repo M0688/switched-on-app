@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { byKey, PROMPTS, CHECKS } from '../content/index.js';
 import { submitWriting, markWriting } from '../lib/api.js';
 import Feedback from '../components/Feedback.jsx';
+import ShowDad from '../components/ShowDad.jsx';
 import { when } from '../components/ui.jsx';
 
 const DKEY = 'so-writing-draft';
@@ -16,13 +17,14 @@ export default function Writing({ data, onSaved }) {
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
   const [result, setResult] = useState(null);
+  const [lastId, setLastId] = useState(null);
   const upd = d => { setDraft(d); storeDraft(d); };
   const wc = words(draft.t);
 
   async function send() {
     setErr(''); setBusy('Saving…');
     try {
-      const sub = await submitWriting(PROMPTS[draft.p], draft.t.trim(), wc);
+      const sub = await submitWriting(PROMPTS[draft.p], draft.t.trim(), wc); setLastId(sub.id);
       upd({ p: draft.p, t: '' });
       setBusy('Marking… this takes about 20 seconds.');
       onSaved();
@@ -32,7 +34,7 @@ export default function Writing({ data, onSaved }) {
     setBusy('');
   }
   async function retry(id) {
-    setErr(''); setBusy('Marking…');
+    setErr(''); setBusy('Marking…'); setLastId(id);
     try { const { feedback } = await markWriting(id); setResult(feedback); onSaved(); } catch (e) { setErr(e.message); }
     setBusy('');
   }
@@ -50,6 +52,7 @@ export default function Writing({ data, onSaved }) {
       {result ? (
         <div className="card" style={{ borderColor: 'var(--accent)', borderWidth: 2 }}>
           <span className="eyebrow">Your feedback</span><Feedback fb={result} />
+          <ShowDad kind="writing" refId={lastId} label={`English: writing task, "${PROMPTS[draft.p]}"`} checks={data.checks} onSent={onSaved} />
           <button className="btn ghost" onClick={() => setResult(null)}>Write another</button>
         </div>
       ) : (
@@ -83,7 +86,8 @@ export default function Writing({ data, onSaved }) {
                   {w.status === 'marked' ? <Feedback fb={w.feedback} />
                     : <div className="row"><span className="muted">{w.status === 'pending' ? 'Not marked yet.' : 'Marking failed.'}</span>
                       <button className="btn small" disabled={!!busy} onClick={() => retry(w.id)}>Mark it now</button></div>}
-                  <details><summary>What you wrote ({w.word_count} words)</summary><p style={{ whiteSpace: 'pre-wrap', marginTop: 6 }}>{w.body}</p></details>
+                  <ShowDad kind="writing" refId={w.id} label={`English: writing task, "${w.title}"`} checks={data.checks} onSent={onSaved} />
+              <details><summary>What you wrote ({w.word_count} words)</summary><p style={{ whiteSpace: 'pre-wrap', marginTop: 6 }}>{w.body}</p></details>
                 </div>
               </details>
             ))}

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { PROJECTS, PROJECT_PREFIX, projectById, readingById } from '../content/projects.js';
 import { submitWriting, markWriting } from '../lib/api.js';
 import Feedback from '../components/Feedback.jsx';
+import ShowDad from '../components/ShowDad.jsx';
 import { when } from '../components/ui.jsx';
 import { STAGES, BRICK_NAME, stageTitle, weekOpen } from '../content/brickProject.js';
 import { dayKey } from '../lib/stats.js';
@@ -78,13 +79,14 @@ function Project({ p, data, onSaved }) {
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
   const [result, setResult] = useState(null);
+  const [lastId, setLastId] = useState(null);
   const wc = words(text), subs = subsFor(data, p);
   const upd = t => { setText(t); store(p.id, t); };
 
   async function send() {
     setErr(''); setBusy('Saving…');
     try {
-      const sub = await submitWriting(PROJECT_PREFIX + p.title, text.trim(), wc);
+      const sub = await submitWriting(PROJECT_PREFIX + p.title, text.trim(), wc); setLastId(sub.id);
       upd(''); onSaved();
       setBusy('Marking… this takes about 30 seconds.');
       const { feedback } = await markWriting(sub.id);
@@ -93,7 +95,7 @@ function Project({ p, data, onSaved }) {
     setBusy('');
   }
   async function retry(id) {
-    setErr(''); setBusy('Marking…');
+    setErr(''); setBusy('Marking…'); setLastId(id);
     try { const { feedback } = await markWriting(id); setResult(feedback); onSaved(); } catch (e) { setErr(e.message); }
     setBusy('');
   }
@@ -109,6 +111,7 @@ function Project({ p, data, onSaved }) {
       {result ? (
         <div className="card" style={{ borderColor: 'var(--accent)', borderWidth: 2 }}>
           <span className="eyebrow">Your feedback</span><Feedback fb={result} />
+          <ShowDad kind="writing" refId={lastId} label={`Project: ${p.title}`} checks={data.checks} onSent={onSaved} />
           <button className="btn ghost" onClick={() => setResult(null)}>Write it again</button>
         </div>
       ) : (<>
@@ -130,6 +133,7 @@ function Project({ p, data, onSaved }) {
               {w.status === 'marked' ? <Feedback fb={w.feedback} />
                 : <div className="row"><span className="muted">{w.status === 'pending' ? 'Not marked yet.' : 'Marking failed.'}</span>
                   <button className="btn small" disabled={!!busy} onClick={() => retry(w.id)}>Mark it now</button></div>}
+              <ShowDad kind="writing" refId={w.id} label={`Project: ${w.title.replace(/^Project: /, '')}`} checks={data.checks} onSent={onSaved} />
               <details><summary>What you wrote ({w.word_count} words)</summary><p style={{ whiteSpace: 'pre-wrap', marginTop: 6 }}>{w.body}</p></details>
             </div>
           </details>))}</div></section>

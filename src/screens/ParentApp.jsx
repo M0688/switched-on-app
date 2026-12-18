@@ -5,6 +5,7 @@ import { ParentFishing, FishingCard } from '../components/Fishing.jsx';
 import { supabase } from '../lib/supabase.js';
 import { Logo, Tabs, useRoute, when } from '../components/ui.jsx';
 import Progress from './Progress.jsx';
+import Check from './Check.jsx';
 import Feedback from '../components/Feedback.jsx';
 import { dayPlan, PER_DAY } from '../lib/plan.js';
 import { BlockStrip } from './Today.jsx';
@@ -44,7 +45,7 @@ function Chats({ kid }) {
 
 export default function ParentApp({ profile }) {
   const [top] = useRoute();
-  const tab = ['writing', 'chats', 'alerts', 'fishing'].includes(top) ? top : 'progress';
+  const tab = ['writing', 'chats', 'alerts', 'fishing', 'check'].includes(top) ? top : 'progress';
   const [kids, setKids] = useState(null);
   const [family, setFamily] = useState(null);
   const [kidId, setKidId] = useState(null);
@@ -95,6 +96,7 @@ export default function ParentApp({ profile }) {
         </details>
       ))}
     </main>);
+  else if (tab === 'check') body = <Check kid={kid} data={data} onChange={reloadKid} />;
   else if (tab === 'fishing') body = <ParentFishing kid={kid} data={data} onChange={reloadKid} />;
   else if (tab === 'chats') body = <main className="page"><h1>Tutor chats</h1><p className="muted small">Everything {kid.display_name} has asked the AI tutor.</p><Chats kid={kid} /></main>;
   else {
@@ -120,5 +122,5 @@ export default function ParentApp({ profile }) {
     </>);
   }
 
-  return <>{header}{body}<Tabs current={tab} items={[['progress', 'Progress'], ['alerts', unseen ? `Alerts (${unseen})` : 'Alerts'], ['fishing', 'Fishing'], ['writing', 'Writing'], ['chats', 'Chats']]} /></>;
+  return <>{header}{body}<Tabs current={tab} items={[['progress', 'Progress'], ['check', data?.checks?.some(c => !c.confirmed_at) ? `Check (${data.checks.filter(c => !c.confirmed_at).length})` : 'Check'], ['alerts', unseen ? `Alerts (${unseen})` : 'Alerts'], ['fishing', 'Fishing'], ['writing', 'Writing'], ['chats', 'Chats']]} /></>;
 }
