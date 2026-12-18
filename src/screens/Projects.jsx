@@ -3,6 +3,8 @@ import { PROJECTS, PROJECT_PREFIX, projectById, readingById } from '../content/p
 import { submitWriting, markWriting } from '../lib/api.js';
 import Feedback from '../components/Feedback.jsx';
 import { when } from '../components/ui.jsx';
+import { STAGES, BRICK_NAME, stageTitle, weekOpen } from '../content/brickProject.js';
+import { dayKey } from '../lib/stats.js';
 
 const words = t => (t.trim().match(/\S+/g) || []).length;
 const dkey = id => 'so-project-draft-' + id;
@@ -18,13 +20,29 @@ export function ReadingLinks({ ids }) {
     </a>))}</div>;
 }
 
+/** Brick by Brick stages as projects: open by week, and only once the previous log is sent. */
+function brickStages(data) {
+  const open = weekOpen(dayKey(new Date()));
+  return STAGES.map(s => {
+    const p = { id: 'brick-' + s.n, subject: BRICK_NAME, title: stageTitle(s), short: s.title, brief: s.brief, log: s.log, words: [100, 300], reading: [], n: s.n };
+    return p;
+  }).map((p, i, all) => ({ ...p, open: p.n <= open && (i === 0 || subsFor(data, all[i - 1]).length > 0) }));
+}
+
 export default function Projects({ data, onSaved, id }) {
-  const p = id && projectById(id);
+  const stages = brickStages(data);
+  const p = id && (projectById(id) ?? stages.find(s => s.id === id && s.open));
+  if (id === 'brick') return <BrickList stages={stages} data={data} />;
   if (!p) return (
     <main className="page">
       <a href="#/today" className="btn link" style={{ alignSelf: 'flex-start' }}>← Today</a>
       <div className="stack" style={{ gap: 4 }}><h1>Projects</h1>
         <p className="muted">Longer pieces of writing about bricklaying and your subjects. Read the links, then write it up for Claude to mark. Take your time: a project can take a few days.</p></div>
+      <a href="#/projects/brick" className="card" style={{ borderColor: 'var(--accent)', borderWidth: 2, textDecoration: 'none', color: 'inherit' }}>
+        <span className="eyebrow">Ongoing practical project</span><b>{BRICK_NAME}</b>
+        <span className="muted small">Kit yourself out and build practice walls at home, one stage a week. {(() => { const s = stages.filter(x => x.open && !subsFor(data, x).length)[0]; return s ? `Now: week ${s.n}, ${s.short}.` : 'Next stage opens next week.'; })()}</span>
+      </a>
+      <h3>Written projects</h3>
       <div className="list">{PROJECTS.map(x => {
         const subs = subsFor(data, x), marked = subs.find(s => s.status === 'marked');
         return <a key={x.id} href={'#/projects/' + x.id} className="li" style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
@@ -36,6 +54,23 @@ export default function Projects({ data, onSaved, id }) {
     </main>
   );
   return <Project key={p.id} p={p} data={data} onSaved={onSaved} />;
+}
+
+function BrickList({ stages, data }) {
+  return (
+    <main className="page">
+      <a href="#/projects" className="btn link" style={{ alignSelf: 'flex-start' }}>← Projects</a>
+      <div className="stack" style={{ gap: 4 }}><h1>{BRICK_NAME}</h1>
+        <p className="muted">Your practical bricklaying project. One stage a week: do the job, show Dad, then write a short log. Each stage opens on Monday once the last log is sent.</p></div>
+      <div className="list">{stages.map(s => {
+        const subs = subsFor(data, s), marked = subs.find(w => w.status === 'marked');
+        const inner = <><span className="eyebrow">Week {s.n}</span><br /><b>{s.short}</b>
+          <span className="muted small"> · {marked ? `Done: ${marked.feedback?.score_out_of_10}/10` : subs.length ? 'Log sent' : s.open ? 'Open now' : 'Locked'}</span></>;
+        return s.open ? <a key={s.id} href={'#/projects/' + s.id} className="li" style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>{inner}</a>
+          : <div key={s.id} className="li" style={{ display: 'block', opacity: .55 }}>{inner}</div>;
+      })}</div>
+    </main>
+  );
 }
 
 function Project({ p, data, onSaved }) {
@@ -65,10 +100,11 @@ function Project({ p, data, onSaved }) {
 
   return (
     <main className="page">
-      <a href="#/projects" className="btn link" style={{ alignSelf: 'flex-start' }}>← Projects</a>
-      <div className="stack" style={{ gap: 4 }}><span className="eyebrow">{p.subject} · Project</span><h1>{p.title}</h1></div>
+      <a href={p.n ? '#/projects/brick' : '#/projects'} className="btn link" style={{ alignSelf: 'flex-start' }}>← {p.n ? BRICK_NAME : 'Projects'}</a>
+      <div className="stack" style={{ gap: 4 }}><span className="eyebrow">{p.n ? `${p.subject} · Week ${p.n}` : `${p.subject} · Project`}</span><h1>{p.short ?? p.title}</h1></div>
       <div className="lesson stack" dangerouslySetInnerHTML={{ __html: p.brief }} />
-      <section className="stack"><h3>Read first</h3><ReadingLinks ids={p.reading} /></section>
+      {p.reading.length > 0 && <section className="stack"><h3>Read first</h3><ReadingLinks ids={p.reading} /></section>}
+      {p.log && <div className="note"><b>Your log:</b> {p.log}</div>}
 
       {result ? (
         <div className="card" style={{ borderColor: 'var(--accent)', borderWidth: 2 }}>
@@ -77,7 +113,7 @@ function Project({ p, data, onSaved }) {
         </div>
       ) : (<>
         <section className="stack">
-          <h3>Write it up</h3>
+          <h3>{p.log ? 'Write your log' : 'Write it up'}</h3>
           <textarea style={{ minHeight: 320 }} value={text} placeholder="Plan on paper first, then write here…" aria-label="Your project" onChange={e => upd(e.target.value)} />
           <p className="muted small num">{wc} words · aim for {p.words[0]}–{p.words[1]} · saved on this phone as you type</p>
         </section>

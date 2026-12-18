@@ -1,9 +1,9 @@
 /* Bricklaying practicals (added 18 Dec 2026). Hands-on lessons done at home with small, cheap materials.
    The practice wall uses LIME mortar (no cement), so it never sets rock-hard: the wall can be knocked down,
-   the bricks cleaned and laid again. Each lesson ends with a "show Dad" check, then the usual 8 questions. */
+   the bricks cleaned and laid again. Used as the stages of the ongoing project Brick by Brick (see brickProject.js); the question banks are kept but not used. */
 import { fromBank, ex, slip, ul, table } from './kit.js';
 
-const check = items => `<div class="note"><b>Show Dad before you do the questions:</b>${ul(items)}</div>`;
+const check = items => `<div class="note"><b>Show Dad, then write your log:</b>${ul(items)}</div>`;
 const doit = items => `<h3>Your practical</h3><ol>${items.map(i => `<li>${i}</li>`).join('')}</ol>`;
 
 export default [
